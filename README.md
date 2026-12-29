@@ -3,6 +3,8 @@
 **Teach an AI camera a new product label by dragging three boxes. No code, no image editing, and it warns
 you before training if the camera would go blind.**
 
+**[▶ Try it in your browser](https://brezn610.github.io/feature-select/)** (nothing to install, works on a phone)
+
 ![An operator boxes the label, sees a blind zone, picks a better feature and fixes it](example/demo.gif)
 
 *What happens here: with the barcode right next to the logo, the camera has nothing to measure for 86° of the
@@ -77,7 +79,8 @@ stay a possible helper for later.
 - **Easy to plug in:** another interface creates a session, opens the page and reads the result
   ([INTEGRATION.md](INTEGRATION.md)).
 - **Runs offline:** only Python, NumPy and OpenCV, no cloud service.
-- **Tested:** 41 automated tests in this repository.
+- **Tested:** 42 automated tests in this repository. One checks that the online demo (`docs/`) gives the same numbers
+  as the Python tool on 1,500 random cases.
 
 ## The team's platform around it
 
