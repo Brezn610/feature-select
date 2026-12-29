@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Select</title>
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body>
+<header class="appbar">
+  <span class="app-name">Feature Select</span>
+  <nav class="modes"><a class="current" href="./">Label</a><a href="frames">Frames</a></nav>
+  <span class="app-sub">Label onboarding · Feature boxes for SAM</span>
+  <span id="session-tag" class="session-tag" hidden></span>
+</header>
+
+<main class="layout">
+  <section class="viewer">
+    <div class="toolbar">
+      <label class="btn">Open image…<input id="file" type="file" accept="image/png,image/bmp,image/jpeg,image/tiff" hidden></label>
+      <button id="clear" class="btn ghost" disabled title="Clear the label and its boxes from this page (exported files are kept)">Clear</button>
+      <span class="sep"></span>
+      <button id="fit" class="btn ghost" disabled title="Fit to window (F)">Fit</button>
+      <button id="zoom100" class="btn ghost" disabled title="Actual pixels">1:1</button>
+    </div>
+    <div id="stage" class="stage">
+      <canvas id="canvas"></canvas>
+      <div id="empty" class="empty">
+        <div class="empty-title">No image loaded</div>
+        <div>Open the flattened label (PNG, BMP, JPG) or drop the file here.</div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span>Cursor <b id="st-cursor" class="num">–</b></span>
+      <span>Image <b id="st-size" class="num">–</b></span>
+      <span>Zoom <b id="st-zoom" class="num">–</b></span>
+      <span id="st-msg" class="st-msg"></span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <section class="card">
+      <h2>1 · Input</h2>
+      <dl class="kv">
+        <dt>File</dt><dd id="in-file">–</dd>
+        <dt>Size</dt><dd id="in-size" class="num">–</dd>
+        <dt>Scale</dt><dd id="in-scale" class="num">–</dd>
+      </dl>
+      <p id="in-warn" class="hint warn" hidden></p>
+      <label class="field">Label name
+        <input id="name" type="text" placeholder="e.g. my_label_330ml" disabled>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>2 · Feature boxes</h2>
+      <p class="hint">Select a feature, then drag on the image. Drag inside the box to move it, drag a handle to resize.</p>
+      <div id="roles"></div>
+      <p class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> select · <kbd>←↑→↓</kbd> move 1 px (<kbd>Shift</kbd> 10 px) · <kbd>Del</kbd> clear · <kbd>F</kbd> fit · wheel zoom · <kbd>Space</kbd>+drag pan</p>
+    </section>
+
+    <section class="card">
+      <h2>3 · 360° coverage</h2>
+      <div class="cov">
+        <canvas id="ring" title="Click to set the facing angle"></canvas>
+        <div class="cov-side">
+          <div class="cov-label">Angles with a result</div>
+          <div class="cov-pct"><b id="cov-pct" class="num">–</b></div>
+          <div id="cov-dead" class="hint">Draw all three boxes.</div>
+          <ul class="legend">
+            <li><span class="swatch" style="background:var(--cov-centroid)"></span>Centroid</li>
+            <li><span class="swatch" style="background:var(--cov-edge)"></span>Edge only</li>
+            <li><span class="swatch" style="background:var(--cov-none)"></span>No angle</li>
+          </ul>
+        </div>
+      </div>
+      <label class="field">Facing angle (label angle at the camera, target = 0°)
+        <span class="slider-row">
+          <input id="facing" type="range" min="0" max="359" step="1" value="0" disabled>
+          <input id="facing-num" type="number" min="0" max="359" step="1" value="0" disabled>
+        </span>
+      </label>
+      <label class="check"><input id="show-view" type="checkbox" disabled> Show the camera side on the label</label>
+      <p id="cov-at" class="hint"></p>
+      <p class="model-note">Model: ideal cylinder, R = 150 px, edge tolerance 8 px, no tilt; priority target → barcode → logo.</p>
+    </section>
+
+    <section class="card">
+      <h2>4 · Output</h2>
+      <button id="export" class="btn primary wide" disabled>Export</button>
+      <p id="out-msg" class="hint">Draw all three boxes to export.</p>
+      <div id="handoff" class="handoff" hidden>
+        <p id="handoff-msg"></p>
+        <a id="handoff-return" class="btn" hidden>Return to the interface</a>
+        <button id="handoff-close" class="btn" hidden>Close window</button>
+      </div>
+      <div id="result" hidden>
+        <dl class="kv">
+          <dt>Folder</dt><dd><code id="out-dir"></code></dd>
+          <dt>Files</dt><dd><code>image.png</code> <code>boxes.json</code> <code>preview.png</code></dd>
+        </dl>
+        <table class="data">
+          <thead><tr><th>Feature</th><th>center_px</th><th>width_px</th><th>center °</th><th>width °</th></tr></thead>
+          <tbody id="out-table"></tbody>
+        </table>
+      </div>
+    </section>
+  </aside>
+</main>
+
+<script src="static/store.js"></script>
+<script src="static/app.js"></script>
+</body>
+</html>

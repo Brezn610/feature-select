@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Select · Frames</title>
+<link rel="stylesheet" href="static/app.css">
+</head>
+<body class="frames-page">
+<header class="appbar">
+  <span class="app-name">Feature Select</span>
+  <nav class="modes"><a href="./">Label</a><a class="current" href="frames">Frames</a></nav>
+  <span class="app-sub">Frame mode · Camera frames for training · Boxes for SAM (mask + mask2)</span>
+</header>
+
+<main class="layout">
+  <section class="viewer">
+    <div class="toolbar">
+      <label class="btn">Open frames…<input id="files" type="file" multiple accept="image/png,image/bmp,image/jpeg,image/tiff" hidden></label>
+      <span class="sep"></span>
+      <button id="fit" class="btn ghost" disabled title="Fit to window (F)">Fit</button>
+      <button id="zoom100" class="btn ghost" disabled title="Actual pixels">1:1</button>
+      <span class="sep"></span>
+      <button id="prev" class="btn ghost" disabled title="Previous frame (PageUp)">◀ Prev</button>
+      <span id="counter" class="num counter">–</span>
+      <button id="next" class="btn ghost" disabled title="Next frame (PageDown)">Next ▶</button>
+    </div>
+    <div id="stage" class="stage">
+      <canvas id="canvas"></canvas>
+      <div id="empty" class="empty">
+        <div class="empty-title">No frames loaded</div>
+        <div>Open the camera frames (BMP, PNG, JPG), several at once, or drop them here.</div>
+      </div>
+    </div>
+    <div class="statusbar">
+      <span>Cursor <b id="st-cursor" class="num">–</b></span>
+      <span>Image <b id="st-size" class="num">–</b></span>
+      <span>Zoom <b id="st-zoom" class="num">–</b></span>
+      <span id="st-msg" class="st-msg"></span>
+    </div>
+  </section>
+
+  <aside class="panel">
+    <section class="card">
+      <h2>1 · Frame set</h2>
+      <label class="field">Set name
+        <input id="set-name" type="text" value="training_frames" placeholder="e.g. cola_500ml_line1">
+      </label>
+      <dl class="kv">
+        <dt>Folder</dt><dd><code id="set-folder">–</code></dd>
+        <dt>Done</dt><dd id="set-done" class="num">–</dd>
+      </dl>
+      <ul id="frame-list" class="frame-list"></ul>
+      <button id="new-set" class="btn ghost wide" disabled title="Close this set and start a new one (saved frames are kept)">New set</button>
+    </section>
+
+    <section class="card">
+      <h2>2 · Boxes on this frame</h2>
+      <p class="hint">Select a role, then drag on the image. Draw a <b>can</b> box for every can (also cans cut by
+        the image edge), then a box for every feature you can see. Click a box of the selected role to move or resize it.</p>
+      <div id="roles" class="frame-roles"></div>
+      <div class="row-between">
+        <label class="check"><input id="no-can" type="checkbox" disabled> No can in this frame (empty belt)</label>
+        <button id="clear-boxes" class="btn ghost" disabled title="Remove all boxes of this frame">Clear boxes</button>
+      </div>
+      <table class="data box-table">
+        <thead><tr><th>Box</th><th>x</th><th>y</th><th>w</th><th>h</th><th></th></tr></thead>
+        <tbody id="box-rows"></tbody>
+      </table>
+      <p class="keys"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd><kbd>4</kbd> role · <kbd>Del</kbd> delete box ·
+        <kbd>←↑→↓</kbd> move 1 px (<kbd>Shift</kbd> 10 px) · <kbd>Enter</kbd> save &amp; next ·
+        <kbd>PgUp</kbd><kbd>PgDn</kbd> frame · <kbd>L</kbd> hide/show tags · <kbd>F</kbd> fit · wheel zoom ·
+        <kbd>Space</kbd>+drag pan</p>
+    </section>
+
+    <section class="card">
+      <h2>3 · Save</h2>
+      <div class="btn-row">
+        <button id="save" class="btn" disabled>Save</button>
+        <button id="save-next" class="btn primary" disabled>Save &amp; next</button>
+      </div>
+      <p id="save-msg" class="hint">Open frames to start.</p>
+      <p class="model-note">Each saved frame gets <code>&lt;frame&gt;.json</code> (boxes for SAM) and a preview.
+        can → <code>mask2</code> (blue); target / logo / barcode → <code>mask</code> (red / green / blue).
+        Barcode is drawn <b>purple</b> on screen only, to tell it from the can; it is saved as blue.</p>
+    </section>
+  </aside>
+</main>
+
+<script src="static/store.js"></script>
+<script src="static/frames.js"></script>
+</body>
+</html>

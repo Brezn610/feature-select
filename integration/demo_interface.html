@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feature Select integration demo</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 24px; max-width: 980px; }
+  fieldset { margin-bottom: 16px; }
+  label { display: block; margin: 6px 0; }
+  input[type=text] { width: 360px; }
+  iframe { width: 100%; height: 760px; border: 1px solid #888; }
+  table { border-collapse: collapse; margin-top: 8px; }
+  td, th { border: 1px solid #ccc; padding: 2px 8px; font-family: Consolas, monospace; }
+  #log { font-family: Consolas, monospace; white-space: pre-wrap; background: #f4f4f4; padding: 8px; }
+</style>
+</head>
+<body>
+<h1>Calling interface (demo)</h1>
+<p>Minimal example of calling Feature Select from another web page. See INTEGRATION.md.</p>
+
+<fieldset>
+  <legend>Setup</legend>
+  <label>Feature Select URL (as the browser reaches it)
+    <input id="fs-url" type="text" value="http://127.0.0.1:7860/"></label>
+  <label>Label image <input id="file" type="file" accept="image/*"></label>
+  <label>Product name <input id="name" type="text" value="demo_product"></label>
+  <label><input id="embed" type="checkbox"> Open inside this page (iframe) instead of a new window</label>
+  <button id="go">Select features</button>
+</fieldset>
+
+<div id="frame-host"></div>
+<h2>Result</h2>
+<div id="result">No result yet.</div>
+<h2>Log</h2>
+<div id="log"></div>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const log = (t) => { $("log").textContent += t + "\n"; };
+const fsBase = () => new URL($("fs-url").value, location.href);  // e.g. http://server:7860/
+
+const fileToBase64 = (file) => new Promise((resolve, reject) => {
+  const r = new FileReader();
+  r.onload = () => resolve(r.result.split(",", 2)[1]);  // strip "data:...;base64,"
+  r.onerror = reject;
+  r.readAsDataURL(file);
+});
+
+// 1. Create a session, 2. open the page for it
+$("go").addEventListener("click", async () => {
+  const file = $("file").files[0];
+  if (!file) return alert("Choose a label image first.");
+  // Open the window NOW, inside the click: browsers block window.open after an await.
+  const win = $("embed").checked ? null : window.open("about:blank", "feature-select");
+  try {
+    const res = await fetch(new URL("api/sessions", fsBase()), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image_b64: await fileToBase64(file), name: $("name").value, filename: file.name }),
+    });
+    const view = await res.json();
+    if (!view.ok) throw new Error(view.error);
+    const url = new URL(view.open_path, fsBase()).href;
+    log(`session ${view.session.id} created, opening ${url}`);
+    if (win) win.location = url;
+    else $("frame-host").innerHTML = `<iframe src="${url}"></iframe>`;
+  } catch (err) {
+    if (win) win.close();
+    log(`error: ${err.message}`);
+  }
+});
+
+// 3. Feature Select tells us when the operator has exported
+window.addEventListener("message", async (event) => {
+  if (event.origin !== fsBase().origin) return;           // only trust Feature Select
+  if (event.data?.type !== "feature-select:exported") return;
+  log(`exported: session ${event.data.session_id}`);
+  // 4. Read the result: boxes.json content + file URLs (relative to the service root)
+  const view = await (await fetch(event.data.result_url)).json();
+  const rows = view.boxes.boxes.map((b) =>
+    `<tr><td>${b.label}</td><td>${b.color}</td><td>[${b.box_xyxy.join(", ")}]</td></tr>`).join("");
+  const file = (n) => new URL(view.files[n], fsBase()).href;
+  $("result").innerHTML = `
+    <div>Session <b>${view.session.id}</b>, status <b>${view.session.status}</b>, export #${view.session.exports}</div>
+    <table><tr><th>label</th><th>colour</th><th>box_xyxy</th></tr>${rows}</table>
+    <p><a href="${file("boxes.json")}" target="_blank">boxes.json</a> ·
+       <a href="${file("image.png")}" target="_blank">image.png</a> ·
+       <a href="${file("preview.png")}" target="_blank">preview.png</a></p>
+    <img id="preview" src="${file("preview.png")}" width="480">`;
+});
+</script>
+</body>
+</html>
