@@ -1,7 +1,10 @@
 # Feature Select
 
-A web page for setting up a new can label, so that a camera can later tell which way the can is facing.
-The operator drags one box around each feature on the flat label image; the program takes care of the rest.
+**Set up a new product label for an AI camera system without writing code or editing images.**
+
+Open the label, drag three boxes, click export. Feature Select is made for the people who run the line,
+not for programmers: it prepares the files for the AI model and shows right away if the camera would have
+blind spots. The camera system can then learn to tell which way a can is facing.
 
 ![Feature Select with the example label](example/screenshot.png)
 
