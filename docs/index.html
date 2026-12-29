@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teach a camera a new can</title>
+<meta name="description" content="Drag three boxes on a drink label and see at once whether an AI camera could read the can from every side. Runs in your browser.">
+<meta property="og:title" content="Teach a camera a new can">
+<meta property="og:description" content="Drag three boxes on a label and find the camera's blind spot. No code, nothing to install.">
+<style>
+:root{--wine:#4a1c30;--deep:#321120;--panel:#5d273e;--line:#8a4a62;--cream:#fdebd3;--soft:#e9c3b4;--berry:#ff6f80;--peach:#f7a386;
+  --target:#ff5247;--logo:#3ddc84;--barcode:#b98bff;--good:#3ddc84;--edge:#ffc24b;--bad:#ff3b4e;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--wine);color:var(--cream);font:16px/1.55 "Avenir Next",Avenir,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,3vw)}
+header{padding:clamp(20px,3vw,36px) 0 18px}
+h1{margin:0;font-size:clamp(32px,4.4vw,50px);line-height:1.05;letter-spacing:-.02em;font-weight:800;text-wrap:balance}
+header p{margin:10px 0 0;max-width:66ch;color:var(--soft)}
+a{color:var(--cream);text-underline-offset:3px}
+.tool{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.card{background:var(--deep);border-radius:14px;padding:14px;display:flex;flex-direction:column}
+.picks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+button,.file{min-height:44px;font:inherit;font-weight:600;color:var(--cream);background:var(--panel);border:2px solid transparent;border-radius:10px;padding:8px 14px;cursor:pointer}
+button:hover:not(:disabled),.file:hover{border-color:var(--line)}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible,.file:focus-within{outline:3px solid var(--peach);outline-offset:2px}
+.picks button{display:flex;align-items:center;gap:9px;justify-content:flex-start}
+.picks i{width:16px;height:16px;border-radius:4px;border:3px solid var(--c);flex:none}
+.picks .done i{background:var(--c)}
+.picks [aria-pressed=true]{border-color:var(--c);background:#74344f}
+#label{display:block;width:100%;border-radius:8px;cursor:crosshair;touch-action:none;background:#000}
+#say{margin:12px 0;min-height:3.1em;font-size:17px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto}
+.main{background:var(--berry);color:var(--deep)}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.side{align-items:center;text-align:center}
+#can{width:100%;max-width:330px;aspect-ratio:1/1.12;touch-action:pan-y;cursor:ew-resize}
+.read{display:grid;grid-template-columns:128px minmax(0,1fr);gap:14px;align-items:center;width:100%;text-align:left}
+#ring{width:128px;height:128px}
+#pct{font-size:38px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+#pct.bad{color:var(--bad)}#pct.good{color:var(--good)}
+.read p{margin:4px 0 0;font-size:14px;color:var(--soft)}
+#turn{width:100%;min-height:44px;accent-color:var(--berry);margin:2px 0 0}
+#now{margin:0;font-size:15px;min-height:3em}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);padding:clamp(28px,4vw,52px) 0}
+.why h2{margin:0 0 6px;font-size:21px;line-height:1.2}
+.why p{margin:0;color:var(--soft)}
+footer{background:var(--deep);padding:22px 0;font-size:14px;color:var(--soft)}
+footer p{margin:0 0 6px;max-width:90ch}
+@media(max-width:820px){.tool,.why{grid-template-columns:minmax(0,1fr)}#can{max-width:240px}.picks button{padding:8px;gap:6px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Teach a camera a new can</h1>
+    <p>On a production line, a camera tells which way each can is turned by finding three printed marks.
+      Box them, and see at once whether it can read this can from every side. No code, no image editing.</p>
+  </header>
+
+  <main class="tool">
+    <section class="card" aria-label="Label">
+      <div class="picks" id="picks"></div>
+      <canvas id="label" aria-label="Flat label. Drag to draw a box around the selected mark."></canvas>
+      <p id="say" role="status"></p>
+      <div class="row">
+        <button id="show" class="main">Show me</button>
+        <button id="undo" disabled>Undo</button>
+        <button id="reset">Start again</button>
+        <label class="file">Use my own label<input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/bmp"></label>
+        <button id="save" disabled>Download boxes</button>
+      </div>
+    </section>
+
+    <section class="card side" aria-label="What the camera sees">
+      <canvas id="can" aria-label="The can as the camera sees it. Drag sideways to turn it."></canvas>
+      <input id="turn" type="range" min="0" max="359" value="0" aria-label="Turn the can, in degrees">
+      <p id="now"></p>
+      <div class="read">
+        <canvas id="ring" aria-hidden="true"></canvas>
+        <div><div id="pct">–</div><p id="zones"></p></div>
+      </div>
+    </section>
+  </main>
+
+  <section class="why">
+    <div><h2>Why three boxes are enough</h2>
+      <p>A person knows which print matters. Tracing its exact outline is dull work, so in our team's system a
+        segmentation model (SAM) does that from these boxes.</p></div>
+    <div><h2>What the ring tells you</h2>
+      <p>The page simulates all 360 directions the can may face. Green: a mark is fully visible. Yellow: only one
+        edge of it can be used. Red: nothing to measure, so the camera would be blind there.</p></div>
+    <div><h2>Why check this early</h2>
+      <p>A bad choice of marks is cheap to fix here. Found only after training the model, it can mean labelling
+        and training again.</p></div>
+  </section>
+</div>
+<footer><div class="wrap">
+  <p>Online version of <a href="https://github.com/Brezn610/feature-select">my part</a> of our team project for the Siemens AG challenge
+    “Time Series Model for Visual Inspection”, AI and Robotics Hackathon 2026. The ideas came from the whole team.
+    Not an official Siemens project.</p>
+  <p>The label is made up. The check assumes an ideal cylinder and example camera values. Everything runs in your
+    browser; your own label is not uploaded.</p>
+</div></footer>
+<script src="core.js"></script>
+<script src="demo.js"></script>
+</body>
+</html>
