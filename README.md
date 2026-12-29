@@ -79,6 +79,31 @@ stay a possible helper for later.
 - **Runs offline:** only Python, NumPy and OpenCV, no cloud service.
 - **Tested:** 41 automated tests in this repository.
 
+## The team's platform around it
+
+[![Start page of VIC, our team's demo platform](example/team-platform.png)](https://vic-web.whiteforest-04122911.swedencentral.azurecontainerapps.io/)
+
+*VIC (Vision in Context), the demo platform our team showed at the end of the pitch.
+[Open it](https://vic-web.whiteforest-04122911.swedencentral.azurecontainerapps.io/) (it may go offline some day).*
+
+This tool covers one part of a longer path. In our pitch, a new can went through seven steps, and a person approved the
+results along the way:
+
+```mermaid
+flowchart LR
+  A[1 Scan label] --> B[<b>2 Select features</b>] --> C[3 Take photos] --> D[<b>4 Select features<br/>on photos</b>] --> E[5 Review] --> F[6 Train] --> G[7 Export]
+```
+
+The core of my module (angles, blind-spot check, export for SAM) runs in step 2, and our pitch showed my Frames page
+for boxing the training photos (step 4). Teammates built the capture, automatic selection, masking and interface.
+
+| Our team's pitch numbers | Before | With our workflow |
+|---|---|---|
+| Engineering time per new can | 3 h | 30 min (83 % less) |
+| Masking the training photos | 200 min | 20 to 40 s |
+
+These are the team's own figures from the pitch, for the whole workflow, not a controlled study of this tool.
+
 ## Try it
 
 ```bash
